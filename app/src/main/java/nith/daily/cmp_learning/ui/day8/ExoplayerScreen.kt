@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.ContentFrame
 import kotlinx.coroutines.delay
@@ -75,7 +76,14 @@ fun ExoplayerScreen(modifier: Modifier = Modifier) {
                     duration = player.duration.coerceAtLeast(0)
                 }
             }
+
+            override fun onTracksChanged(tracks: Tracks) {
+                super.onTracksChanged(tracks)
+            }
         }
+        player.trackSelectionParameters =
+            player.trackSelectionParameters.buildUpon().setMaxVideoSizeSd()
+                .setPreferredTextLanguage("en").build()
         player.addListener(listener)
 
         onRetire {
@@ -108,7 +116,9 @@ fun ExoplayerScreen(modifier: Modifier = Modifier) {
         }
     }
     Column(
-        modifier = modifier.fillMaxSize().padding(20.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically)
     ) {
@@ -128,13 +138,14 @@ fun ExoplayerScreen(modifier: Modifier = Modifier) {
         ) {
             ContentFrame(
                 player = player,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                     .clickable(
-                    interactionSource = null,
-                    indication = null
-                ) {
-                    isPlayerUiVisible = !isPlayerUiVisible
-                }
+                        interactionSource = null,
+                        indication = null
+                    ) {
+                        isPlayerUiVisible = !isPlayerUiVisible
+                    }
             )
             Column(
                 modifier = Modifier
